@@ -139,7 +139,7 @@ main,.foot{position:relative;z-index:1}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,227,138,.75)}100%{box-shadow:0 0 0 9px rgba(47,227,138,0)}}
 .hero-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;font-family:var(--f-mono);font-weight:700;font-size:.9rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
 .hero-name span{font-family:var(--f-hi);font-weight:500;color:var(--ink-3);font-size:1.1rem;letter-spacing:0;text-transform:none}
-.hero-title{font-family:var(--f-display);font-weight:400;font-size:clamp(2.2rem,5.2vw,4.6rem);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.hero-title{font-family:var(--f-display);font-weight:400;font-size:clamp(2.2rem,5.2vw,4.4rem);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
 .hero-title .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em 0 .12em}
 .hero-title .w > span{display:inline-block}
 .hero-title mark{color:inherit;background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 68% / 100% 48%;padding:0 .08em;margin:0 -.08em}
@@ -350,14 +350,15 @@ main,.foot{position:relative;z-index:1}
 /* ---------- extraordinary extras ---------- */
 .route{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0;overflow:visible}
 .route-bg{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:3 10;stroke-linecap:round;opacity:.22}
-.route-fg{fill:none;stroke:var(--jade);stroke-width:3;stroke-linecap:round;opacity:.6}
+.route-fg{fill:none;stroke:var(--jade);stroke-width:3;stroke-linecap:round}
+.route-stop{fill:var(--paper);stroke:var(--ink);stroke-width:2;transform-box:fill-box;transform-origin:center;transition:fill .3s,transform .4s cubic-bezier(.2,1.8,.4,1)}
+.route-stop.is-past{fill:var(--pink);transform:scale(1.3)}
 .route-sky{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:49}
 .route-plane{color:var(--pink)}
 .route-plane use{fill:var(--pink);stroke:var(--ink);stroke-width:.09}
-.route-sky{filter:drop-shadow(2px 3px 0 var(--ink))}
+.route-sky{filter:drop-shadow(1px 2px 0 var(--dark))}
 .fl-row{display:inline-flex;gap:3px;vertical-align:top}
-.fl{display:inline-block;min-width:.74em;padding:0 .05em;background:var(--ink);color:var(--paper);text-align:center;border-radius:5px;position:relative;line-height:1.18;overflow:hidden}
-.fl::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--paper);opacity:.55}
+.fl{display:inline-block;font-style:normal;min-width:.74em;padding:0 .05em;background:var(--ink);color:var(--paper);text-align:center;border-radius:5px;position:relative;line-height:1.18;overflow:hidden}
 .fl b{display:block;font-weight:400}
 .slam{position:absolute;right:18px;top:62px;z-index:2;border:3px double var(--pink-deep);color:var(--pink-deep);padding:3px 10px;font-family:var(--f-mono);font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:color-mix(in srgb,var(--paper) 85%,transparent);transform:rotate(-9deg);pointer-events:none}
 .card > .slam{position:absolute}
@@ -377,7 +378,8 @@ main,.foot{position:relative;z-index:1}
 @media (max-width:980px){
   .hero-grid{grid-template-columns:minmax(0,1fr)}
   .fig{max-width:460px;margin-inline:auto;width:100%}
-  .sticker{left:-12px;top:-22px;width:84px;height:84px}
+  .sticker{left:2px;top:-22px;width:84px;height:84px}
+  .route-fg{stroke-width:2}
   .sticker--b{left:auto;right:-10px;top:auto;width:76px;height:76px}
   .sheet{grid-template-columns:minmax(0,1fr)}
   .portrait{min-height:360px}
@@ -429,6 +431,7 @@ main,.foot{position:relative;z-index:1}
 <svg class="route" id="route" aria-hidden="true" focusable="false">
   <path class="route-bg" id="route-bg"/>
   <path class="route-fg" id="route-fg"/>
+  <g id="route-stops"></g>
 </svg>
 <svg class="route-sky" id="route-sky" aria-hidden="true" focusable="false">
   <g class="route-plane" id="route-plane"><use href="#plane" x="-1.2" y="-1.05" width="2.4" height="2.1"/></g>
@@ -479,8 +482,7 @@ main,.foot{position:relative;z-index:1}
       <div class="hero-copy">
         <ul class="chips" data-in style="--i:0">
           <li class="chip chip--live"><span class="dot" aria-hidden="true"></span>SDE 2 @ Amadeus</li>
-          <li class="chip">Bangalore, India</li>
-          <li class="chip"><span id="clock">BLR --:--</span></li>
+          <li class="chip"><span>Bangalore, India<span id="clock"></span></span></li>
           <li class="chip">Open to opportunities</li>
         </ul>
         <p class="hero-name" data-in style="--i:1">Rishabh Saini <span lang="hi" aria-hidden="true">ऋषभ सैनी</span></p>
@@ -926,7 +928,7 @@ main,.foot{position:relative;z-index:1}
   /* ---------- live Bangalore clock ---------- */
   var clockEl=$('#clock');
   function tickClock(){
-    try{clockEl.textContent='BLR '+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'}).format(new Date())+' IST'}catch(e){clockEl.textContent='Bangalore time'}
+    try{clockEl.textContent=' · '+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'}).format(new Date())}catch(e){}
   }
   tickClock(); setInterval(tickClock,15000);
 
@@ -942,27 +944,32 @@ main,.foot{position:relative;z-index:1}
     });
   }
 
-  /* ---------- scroll-flown route: plane rides a dotted path down the page and lands on the runway ---------- */
+  /* ---------- scroll-flown route: plane follows the left margin down the page and lands on the runway ---------- */
   var routeSvg=$('#route'), routeBg=$('#route-bg'), routeFg=$('#route-fg'), routePlane=$('#route-plane'), runwayEl=$('#runway');
-  var samples=[], routeLen=0, routeTop=0, routeBottom=0, planeScale=16;
+  var samples=[], stops=[], routeLen=0, routeTop=0, routeBottom=0, planeScale=16;
   function buildRoute(){
     var W=document.documentElement.clientWidth, H=document.documentElement.scrollHeight;
     var rw=runwayEl.getBoundingClientRect();
     routeTop=96; routeBottom=rw.top+scrollY-12;
     routeSvg.setAttribute('width',W); routeSvg.setAttribute('height',H);
     routeSvg.style.height=H+'px';
-    var legs=Math.max(4,Math.round((routeBottom-routeTop)/620)), dy=(routeBottom-routeTop)/legs;
-    var xs=[W-Math.min(60,W*.06),Math.min(60,W*.06)], d='M'+xs[0]+' '+routeTop, i;
-    for(i=0;i<legs;i++){
-      var y0=routeTop+i*dy, y1=y0+dy, xa=xs[i%2], last=i===legs-1, xb=last?W*.5:xs[(i+1)%2];
-      var c2x=last?xb+(xa>W/2?1:-1)*W*.3:xb, c2y=last?y1-6:y1-dy*.55;
-      d+=' C'+xa+' '+(y0+dy*.55)+' '+c2x+' '+c2y+' '+xb+' '+y1;
-    }
+    /* stay in the empty left margin, then curve onto the runway */
+    var gutter=$('main .wrap').getBoundingClientRect().left, x=gutter-Math.min(gutter/2,40), i;
+    var turn=routeBottom-Math.max(60,Math.min(110,W*.08));
+    var d='M'+x+' '+routeTop+' L'+x+' '+turn+' C'+x+' '+(routeBottom-14)+' '+(x+(W*.5-x)*.4)+' '+routeBottom+' '+W*.5+' '+routeBottom;
     routeBg.setAttribute('d',d); routeFg.setAttribute('d',d);
     routeLen=routeBg.getTotalLength();
     samples=[];
     for(i=0;i<=routeLen;i+=10){var p=routeBg.getPointAtLength(i);samples.push([i,p.x,p.y])}
-    planeScale=W<760?11:16;
+    planeScale=Math.min(16,gutter*.44);
+    var stopsEl=$('#route-stops'); stopsEl.textContent='';
+    stops=$$('main .sec .sec-no').map(function(el){
+      var y=el.offsetHeight/2, c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      for(var n=el;n;n=n.offsetParent) y+=n.offsetTop;
+      c.setAttribute('class','route-stop'); c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',Math.min(6,gutter*.2));
+      stopsEl.appendChild(c);
+      return {el:c,y:y};
+    });
     moveRoute();
   }
   function moveRoute(){
@@ -973,6 +980,7 @@ main,.foot{position:relative;z-index:1}
     var s=samples[lo], n=samples[Math.min(samples.length-1,lo+1)], q=samples[Math.max(0,lo-1)];
     var a=Math.atan2(n[2]-q[2],n[1]-q[1]);
     routePlane.setAttribute('transform','translate('+s[1]+' '+(s[2]-scrollY)+') rotate('+(a*180/Math.PI)+') scale('+planeScale+')');
+    stops.forEach(function(o){o.el.classList.toggle('is-past',target>=o.y)});
     routeFg.style.strokeDasharray=s[0]+' '+routeLen;
   }
   addEventListener('scroll',moveRoute,{passive:true});
